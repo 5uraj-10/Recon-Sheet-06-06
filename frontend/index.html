@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>BiteSpeed Recon Agent</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --navy:#1F4E78;--nl:#2E6DA4;--w:#fff;--grey:#F2F2F2;--bdr:#BFBFBF;
+  --txt:#1a1a1a;--mut:#595959;--grn:#2E7D32;--red:#C62828;--org:#EF6C00;--blu:#0563C1;
+  --totbg:#D9E1F2;--r:8px;--sh:0 2px 14px rgba(0,0,0,.1);
+}
+body{font-family:'Calibri',Segoe UI,sans-serif;background:#eef2f7;min-height:100vh;color:var(--txt)}
+header{background:var(--navy);color:#fff;padding:15px 30px;display:flex;align-items:center;gap:13px;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+header h1{font-size:1.35rem;font-weight:700}
+header p{font-size:.79rem;opacity:.7;margin-top:1px}
+.wrap{max-width:920px;margin:28px auto;padding:0 18px;display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.full{grid-column:1/-1}
+.card{background:#fff;border-radius:var(--r);box-shadow:var(--sh);overflow:hidden}
+.ch{background:var(--navy);color:#fff;padding:11px 18px;font-weight:700;font-size:.9rem;display:flex;align-items:center;gap:7px}
+.cb{padding:18px}
+label{display:block;font-weight:700;font-size:.74rem;color:var(--mut);margin-bottom:4px;margin-top:12px;text-transform:uppercase;letter-spacing:.4px}
+label:first-child{margin-top:0}
+input[type=text]{width:100%;padding:8px 11px;border:1.5px solid var(--bdr);border-radius:6px;font-size:.92rem;font-family:inherit;outline:none;transition:border .15s}
+input:focus{border-color:var(--navy)}
+.dz{border:2px dashed var(--bdr);border-radius:7px;padding:22px;text-align:center;cursor:pointer;transition:all .2s;background:#fafafa;margin-top:4px}
+.dz:hover,.dz.drag{border-color:var(--navy);background:#EBF3FB}
+.dz p{color:var(--mut);font-size:.84rem;margin-top:5px}
+.fname{font-weight:700;color:var(--navy);font-size:.86rem;margin-top:5px}
+.brow{display:flex;gap:7px;margin-bottom:7px;align-items:center}
+.brow input{flex:1}
+.brow button{background:none;border:1.5px solid var(--bdr);border-radius:5px;width:32px;height:35px;cursor:pointer;font-size:1rem;color:var(--red);transition:all .15s;flex-shrink:0}
+.brow button:hover{background:var(--red);color:#fff;border-color:var(--red)}
+.abtn{display:inline-flex;align-items:center;gap:5px;background:none;border:1.5px dashed var(--nl);color:var(--nl);border-radius:5px;padding:5px 12px;cursor:pointer;font-size:.82rem;font-weight:700;transition:all .15s;margin-top:3px}
+.abtn:hover{background:var(--navy);color:#fff;border-color:var(--navy)}
+.gobtn{width:100%;margin-top:18px;padding:12px;background:var(--navy);color:#fff;border:none;border-radius:7px;font-size:.97rem;font-weight:700;cursor:pointer;transition:background .2s;display:flex;align-items:center;justify-content:center;gap:8px}
+.gobtn:hover:not(:disabled){background:var(--nl)}
+.gobtn:disabled{background:#bbb;cursor:not-allowed}
+.prog{display:none;margin-top:14px}
+.bw{background:#dde3ea;border-radius:99px;height:6px;overflow:hidden;margin-top:5px}
+.bar{background:var(--navy);height:100%;width:0%;transition:width .3s;border-radius:99px}
+.sm{font-size:.81rem;color:var(--mut)}
+.res-wrap{margin-top:14px;display:none}
+.ri{display:flex;align-items:center;gap:9px;padding:9px 13px;border-radius:5px;margin-bottom:6px;font-size:.85rem}
+.ri.ok{background:#E8F5E9;color:var(--grn)}
+.ri.err{background:#FFEBEE;color:var(--red)}
+.dl{margin-left:auto;padding:4px 10px;background:var(--navy);color:#fff;border-radius:4px;font-size:.77rem;font-weight:700;cursor:pointer;border:none;white-space:nowrap}
+.tabs{display:flex;border:1.5px solid var(--bdr);border-radius:6px;overflow:hidden;margin-bottom:14px}
+.tab{flex:1;padding:7px;text-align:center;cursor:pointer;font-weight:700;font-size:.85rem;background:#fafafa;color:var(--mut);border:none;transition:all .15s}
+.tab.active{background:var(--navy);color:#fff}
+.info{background:#EBF3FB;border-left:3px solid var(--navy);padding:9px 13px;border-radius:0 5px 5px 0;font-size:.8rem;color:var(--mut);line-height:1.65}
+.info strong{color:var(--navy)}
+.tag{display:inline-block;background:#EBF3FB;color:var(--navy);border-radius:3px;padding:1px 6px;font-size:.73rem;font-weight:700}
+.sep{height:1px;background:#eee;margin:14px 0}
+.brand-pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.pill{background:#EBF3FB;color:var(--navy);border-radius:4px;padding:3px 10px;font-size:.78rem;font-weight:700;cursor:pointer;border:none;transition:background .15s}
+.pill:hover{background:var(--navy);color:#fff}
+.status-dot{width:8px;height:8px;border-radius:50%;background:#4CAF50;display:inline-block;margin-right:4px}
+.status-dot.err{background:var(--red)}
+</style>
+</head>
+<body>
+<header>
+  <svg width="32" height="32" viewBox="0 0 36 36" fill="none">
+    <rect width="36" height="36" rx="8" fill="white" fill-opacity=".15"/>
+    <path d="M8 10h20M8 18h14M8 26h18" stroke="white" stroke-width="2.5" stroke-linecap="round"/>
+    <circle cx="27" cy="26" r="5" fill="#4CAF50"/>
+    <path d="M24.5 26l1.5 1.5 3-3" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>
+  <div>
+    <h1>BiteSpeed Recon Agent</h1>
+    <p>FIFO allocation · Billing Breakdown links · Navy/grey format · Auto-sized columns</p>
+  </div>
+</header>
+
+<div class="wrap">
+
+<!-- LEFT: Config + File -->
+<div>
+  <div class="card" style="margin-bottom:18px">
+    <div class="ch">⚙ Configuration</div>
+    <div class="cb">
+      <label>Railway API URL</label>
+      <input type="text" id="apiUrl" placeholder="https://your-app.up.railway.app"/>
+      <label>Author Name</label>
+      <input type="text" id="author" value="Suraj Sahoo"/>
+      <label>Recon Date (blank = today)</label>
+      <input type="text" id="reconDate" placeholder="e.g. 31-May-2026"/>
+      <div style="margin-top:10px;display:flex;align-items:center;gap:8px;font-size:.82rem;color:var(--mut)">
+        <span id="apiStatus"><span class="status-dot err"></span>Not connected</span>
+        <button onclick="testApi()" style="padding:3px 10px;font-size:.78rem;font-weight:700;background:none;border:1.5px solid var(--bdr);border-radius:4px;cursor:pointer">Test</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="ch">📂 Raw Data File</div>
+    <div class="cb">
+      <div class="dz" id="dz" onclick="document.getElementById('fi').click()">
+        <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#1F4E78" stroke-width="1.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        <p>Drag & drop raw Excel or click to browse</p>
+        <div class="fname" id="fname">No file selected</div>
+      </div>
+      <input type="file" id="fi" accept=".xlsx,.xls" style="display:none" onchange="onFile(this)"/>
+      <div id="brandPills" style="display:none">
+        <label style="margin-top:12px">Brands in file (click to add)</label>
+        <div class="brand-pills" id="pillContainer"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- RIGHT: Generate -->
+<div>
+  <div class="card">
+    <div class="ch">⚡ Generate Reconciliation</div>
+    <div class="cb">
+      <div class="tabs">
+        <button class="tab active" onclick="setMode('single',this)">Single Brand</button>
+        <button class="tab" onclick="setMode('batch',this)">Multiple Brands</button>
+      </div>
+
+      <div id="singleMode">
+        <label>Shop URL</label>
+        <input type="text" id="singleUrl" placeholder="thehamptons-in.myshopify.com"/>
+      </div>
+      <div id="batchMode" style="display:none">
+        <label>Shop URLs</label>
+        <div id="brandList">
+          <div class="brow"><input type="text" placeholder="brand.myshopify.com"/><button onclick="remRow(this)">×</button></div>
+        </div>
+        <button class="abtn" onclick="addRow()">+ Add Brand</button>
+      </div>
+
+      <button class="gobtn" id="goBtn" onclick="generate()">⚡ Generate</button>
+
+      <div class="prog" id="prog">
+        <div class="sm" id="smsg">Processing…</div>
+        <div class="bw"><div class="bar" id="bar"></div></div>
+      </div>
+      <div class="res-wrap" id="resWrap"></div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:18px">
+    <div class="ch">ℹ Logic Summary</div>
+    <div class="cb">
+      <div class="info">
+        <strong>FIFO allocation:</strong> Tagged RZP payments (invoiceNumbers) matched first. Remaining untagged pool allocated to oldest unpaid invoice first.<br/><br/>
+        <strong>Settlement:</strong> Invoice = ✓ Settled when balance ≤ ₹0.01 after FIFO — regardless of raw <span class="tag">status</span> field.<br/><br/>
+        <strong>Sheets:</strong> Summary · Invoices (+ Billing Breakdown col) · Payments · Recon<br/><br/>
+        <strong>Channels:</strong> Razorpay · Razorpay Autopay · Juspay · Bank (NEFT) · Shopify · Cash Refunds
+      </div>
+    </div>
+  </div>
+</div>
+
+</div><!-- end wrap -->
+
+<script>
+let mode='single', rawFile=null, blobs={};
+
+// Persist API URL
+window.addEventListener('load',()=>{
+  const s=localStorage.getItem('bs_api');
+  if(s){document.getElementById('apiUrl').value=s;}
+});
+document.getElementById('apiUrl').addEventListener('change',e=>{
+  localStorage.setItem('bs_api',e.target.value.trim());
+});
+
+async function testApi(){
+  const url=document.getElementById('apiUrl').value.trim().replace(/\/+$/,'');
+  if(!url)return;
+  const el=document.getElementById('apiStatus');
+  el.innerHTML='<span class="status-dot" style="background:#FF9800"></span>Testing…';
+  try{
+    const r=await fetch(url+'/health');
+    const d=await r.json();
+    el.innerHTML=`<span class="status-dot"></span>Connected — v${d.version||'?'}`;
+  }catch{el.innerHTML='<span class="status-dot err"></span>Cannot reach API';}
+}
+
+const dz=document.getElementById('dz');
+dz.addEventListener('dragover',e=>{e.preventDefault();dz.classList.add('drag')});
+dz.addEventListener('dragleave',()=>dz.classList.remove('drag'));
+dz.addEventListener('drop',e=>{e.preventDefault();dz.classList.remove('drag');if(e.dataTransfer.files[0])setFile(e.dataTransfer.files[0])});
+function onFile(i){if(i.files[0])setFile(i.files[0])}
+
+async function setFile(f){
+  rawFile=f;
+  document.getElementById('fname').textContent=f.name;
+  dz.style.borderColor='#1F4E78';
+  // Try to load brand list from API
+  const apiUrl=document.getElementById('apiUrl').value.trim().replace(/\/+$/,'');
+  if(!apiUrl)return;
+  try{
+    const fd=new FormData(); fd.append('file',f);
+    const r=await fetch(apiUrl+'/brands',{method:'POST',body:fd});
+    const d=await r.json();
+    if(d.brands&&d.brands.length){
+      document.getElementById('brandPills').style.display='';
+      document.getElementById('pillContainer').innerHTML=
+        d.brands.map(b=>`<button class="pill" onclick="addBrand('${b}')">${b.split('.')[0]}</button>`).join('');
+    }
+  }catch{}
+}
+
+function addBrand(brand){
+  if(mode==='single'){document.getElementById('singleUrl').value=brand;}
+  else{
+    const inputs=Array.from(document.querySelectorAll('#brandList input'));
+    const empty=inputs.find(i=>!i.value.trim());
+    if(empty){empty.value=brand;}
+    else{addRow(); document.querySelectorAll('#brandList input')[inputs.length].value=brand;}
+  }
+}
+
+function setMode(m,el){
+  mode=m;
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('singleMode').style.display=m==='single'?'':'none';
+  document.getElementById('batchMode').style.display=m==='batch'?'':'none';
+}
+function addRow(){
+  const d=document.createElement('div');d.className='brow';
+  d.innerHTML='<input type="text" placeholder="brand.myshopify.com"/><button onclick="remRow(this)">×</button>';
+  document.getElementById('brandList').appendChild(d);
+}
+function remRow(btn){const l=document.getElementById('brandList');if(l.children.length>1)btn.parentElement.remove()}
+function setP(pct,msg){document.getElementById('bar').style.width=pct+'%';document.getElementById('smsg').textContent=msg}
+
+async function generate(){
+  const apiUrl=document.getElementById('apiUrl').value.trim().replace(/\/+$/,'');
+  if(!apiUrl)return alert('Enter your Railway API URL.');
+  if(!rawFile)return alert('Upload the raw data Excel file.');
+  const author=document.getElementById('author').value.trim()||'Suraj Sahoo';
+  const reconDate=document.getElementById('reconDate').value.trim();
+  let brands=[];
+  if(mode==='single'){const u=document.getElementById('singleUrl').value.trim();if(!u)return alert('Enter a shop URL.');brands=[u];}
+  else{brands=Array.from(document.querySelectorAll('#brandList input')).map(i=>i.value.trim()).filter(Boolean);if(!brands.length)return alert('Add at least one brand.');}
+
+  document.getElementById('goBtn').disabled=true;
+  document.getElementById('prog').style.display='';
+  document.getElementById('resWrap').style.display='none';
+  document.getElementById('resWrap').innerHTML='';
+  blobs={};
+
+  try{
+    if(brands.length===1){
+      setP(30,'Uploading…');
+      const fd=new FormData(); fd.append('file',rawFile);
+      fd.append('shop_url',brands[0]); fd.append('author',author);
+      if(reconDate) fd.append('recon_date',reconDate);
+      setP(60,'Running FIFO…');
+      const r=await fetch(apiUrl+'/recon',{method:'POST',body:fd});
+      if(!r.ok){const e=await r.json().catch(()=>({detail:r.statusText}));throw new Error(e.detail);}
+      setP(90,'Building Excel…');
+      const blob=await r.blob();
+      const slug=brands[0].split('.')[0];
+      const fname=`${slug}_Reconciliation.xlsx`;
+      blobs[brands[0]]={blob,fname};
+      setP(100,'Done!');
+      showResults([{brand:brands[0],status:'ok'}]);
+    }else{
+      setP(20,`Batch: ${brands.length} brands…`);
+      const fd=new FormData(); fd.append('file',rawFile);
+      fd.append('shop_urls',brands.join(',')); fd.append('author',author);
+      if(reconDate) fd.append('recon_date',reconDate);
+      setP(55,'Processing all brands…');
+      const r=await fetch(apiUrl+'/recon/batch',{method:'POST',body:fd});
+      if(!r.ok) throw new Error(`API error: ${r.statusText}`);
+      setP(85,'Packaging ZIP…');
+      const blob=await r.blob();
+      let results=brands.map(b=>({brand:b,status:'ok'}));
+      try{
+        const xr=r.headers.get('X-Results');
+        if(xr) results=JSON.parse(xr);
+      }catch{}
+      blobs['__zip__']={blob,fname:`BiteSpeed_Recons.zip`};
+      setP(100,`Done! ${results.filter(r=>r.status==='ok').length}/${brands.length} processed.`);
+      showResults(results,true);
+    }
+  }catch(e){
+    setP(0,'');
+    document.getElementById('resWrap').style.display='';
+    document.getElementById('resWrap').innerHTML=`<div class="ri err">✗ ${e.message}</div>`;
+  }finally{document.getElementById('goBtn').disabled=false;}
+}
+
+function showResults(results,isZip=false){
+  const el=document.getElementById('resWrap'); el.style.display='';
+  let html='';
+  if(isZip){
+    html+=`<div class="ri ok">✓ ${results.filter(r=>r.status==='ok').length}/${results.length} brands ready
+      <button class="dl" onclick="dlFile('__zip__')">⬇ Download ZIP</button></div>`;
+  }
+  results.forEach(r=>{
+    if(r.status==='ok'&&!isZip)
+      html+=`<div class="ri ok">✓ <strong>${r.brand}</strong> — ready<button class="dl" onclick="dlFile(${JSON.stringify(r.brand)})">⬇ XLSX</button></div>`;
+    else if(r.status==='error'||r.status==='err')
+      html+=`<div class="ri err">✗ <strong>${r.brand}</strong> — ${r.msg||r.message||'Error'}</div>`;
+  });
+  el.innerHTML=html;
+}
+function dlFile(key){
+  const item=blobs[key]; if(!item) return;
+  const url=URL.createObjectURL(item.blob);
+  const a=document.createElement('a'); a.href=url; a.download=item.fname; a.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+</script>
+</body>
+</html>
